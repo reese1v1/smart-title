@@ -1,0 +1,21 @@
+{
+  "name": "smart-chat-title-app-plugin",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "scripts": {
+    "build:server": "esbuild src/server.ts --bundle --platform=node --target=node22 --format=cjs --outfile=dist/server/index.cjs && esbuild src/onStopHook.ts --bundle --platform=node --target=node22 --format=cjs --outfile=dist/server/on-stop.cjs && esbuild src/syncTitleCli.ts --bundle --platform=node --target=node22 --format=cjs --outfile=dist/server/sync-title.cjs",
+    "build:ui": "esbuild src/ui.ts --bundle --platform=browser --target=es2022 --format=iife --outfile=dist/ui.bundle.js && node scripts/build-html.mjs",
+    "build": "npm run build:server && npm run build:ui"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/ext-apps": "^1.0.0",
+    "@modelcontextprotocol/sdk": "^1.12.0",
+    "zod": "^3.24.0"
+  },
+  "devDependencies": {
+    "@types/node": "^22.0.0",
+    "esbuild": "^0.25.0",
+    "typescript": "^5.7.0"
+  }
+}

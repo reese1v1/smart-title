@@ -1,0 +1,9 @@
+node_modules/
+app-plugin/node_modules/
+out/
+out-test/
+app-plugin/dist/
+*.vsix
+*.log
+.DS_Store
+Thumbs.db

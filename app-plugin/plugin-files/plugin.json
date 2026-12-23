@@ -1,0 +1,13 @@
+{
+  "name": "smart-chat-title",
+  "displayName": "Smart Title",
+  "version": "0.2.6",
+  "description": "Smart Title: real-time AI summarization with customizable stage icons, custom renaming, title locking, batch updates, and Antigravity/API model switching.",
+  "author": "reese1v1",
+  "logo": "assets/logo.svg",
+  "suggestedPrompts": [
+    "Open the Smart Title manager panel",
+    "List my current conversation titles and lock statuses",
+    "Summarize all unlocked conversation titles with Smart Title"
+  ]
+}

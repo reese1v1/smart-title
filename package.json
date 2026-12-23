@@ -1,0 +1,480 @@
+{
+  "name": "agy-smart-chat-title",
+  "displayName": "Smart Title",
+  "description": "Real-time AI summarization, custom renaming, and title locking for Antigravity conversations.",
+  "version": "0.1.0",
+  "publisher": "local",
+  "engines": {
+    "vscode": "^1.85.0"
+  },
+  "categories": [
+    "Other"
+  ],
+  "keywords": [
+    "antigravity",
+    "chat",
+    "title",
+    "summary",
+    "sidebar"
+  ],
+  "activationEvents": [
+    "onStartupFinished"
+  ],
+  "main": "./out/extension.js",
+  "contributes": {
+    "viewsContainers": {
+      "activitybar": [
+        {
+          "id": "smartChatTitle",
+          "title": "Smart Title",
+          "icon": "resources/icon.svg"
+        }
+      ]
+    },
+    "views": {
+      "smartChatTitle": [
+        {
+          "id": "smartChatTitle.conversations",
+          "name": "对话标题管理",
+          "icon": "resources/icon.svg"
+        }
+      ]
+    },
+    "viewsWelcome": [
+      {
+        "view": "smartChatTitle.conversations",
+        "contents": "未检测到对话列表或尚未连接 Antigravity 会话服务。\n\n请先确保 Antigravity 正在运行，或点击下方按钮配置连接与总结模型：\n[配置总结模型 API Key](command:smartChatTitle.configureApiKey)\n[切换总结模型](command:smartChatTitle.switchModel)\n[配置 Antigravity LS 连接](command:smartChatTitle.configureLsConnection)\n[打开插件日志](command:smartChatTitle.openLogs)"
+      }
+    ],
+    "commands": [
+      {
+        "command": "smartChatTitle.refresh",
+        "title": "刷新对话列表",
+        "category": "Smart Chat Title",
+        "icon": "$(refresh)"
+      },
+      {
+        "command": "smartChatTitle.switchModel",
+        "title": "切换总结模型",
+        "category": "Smart Chat Title",
+        "icon": "$(sparkle)"
+      },
+      {
+        "command": "smartChatTitle.toggleAutoSummarize",
+        "title": "暂停/恢复自动总结",
+        "category": "Smart Chat Title",
+        "icon": "$(sync)"
+      },
+      {
+        "command": "smartChatTitle.filter",
+        "title": "搜索/筛选对话",
+        "category": "Smart Chat Title",
+        "icon": "$(search)"
+      },
+      {
+        "command": "smartChatTitle.clearFilter",
+        "title": "清除筛选条件",
+        "category": "Smart Chat Title",
+        "icon": "$(clear-all)"
+      },
+      {
+        "command": "smartChatTitle.toggleLockedOnly",
+        "title": "仅看已锁定对话",
+        "category": "Smart Chat Title",
+        "icon": "$(filter)"
+      },
+      {
+        "command": "smartChatTitle.rename",
+        "title": "重命名对话标题",
+        "category": "Smart Chat Title",
+        "icon": "$(edit)"
+      },
+      {
+        "command": "smartChatTitle.lock",
+        "title": "锁定标题",
+        "category": "Smart Chat Title",
+        "icon": "$(lock)"
+      },
+      {
+        "command": "smartChatTitle.unlock",
+        "title": "解锁标题",
+        "category": "Smart Chat Title",
+        "icon": "$(unlock)"
+      },
+      {
+        "command": "smartChatTitle.resummarize",
+        "title": "立即重新总结",
+        "category": "Smart Chat Title",
+        "icon": "$(refresh)"
+      },
+      {
+        "command": "smartChatTitle.restoreOriginal",
+        "title": "恢复原始标题",
+        "category": "Smart Chat Title",
+        "icon": "$(history)"
+      },
+      {
+        "command": "smartChatTitle.openConversation",
+        "title": "打开/定位对话",
+        "category": "Smart Chat Title",
+        "icon": "$(go-to-file)"
+      },
+      {
+        "command": "smartChatTitle.copyTitle",
+        "title": "复制对话标题",
+        "category": "Smart Chat Title"
+      },
+      {
+        "command": "smartChatTitle.copyId",
+        "title": "复制对话 ID",
+        "category": "Smart Chat Title"
+      },
+      {
+        "command": "smartChatTitle.addCustomModel",
+        "title": "添加自定义模型（Antigravity / API）",
+        "category": "Smart Chat Title",
+        "icon": "$(add)"
+      },
+      {
+        "command": "smartChatTitle.configureApiKey",
+        "title": "配置模型 API Key",
+        "category": "Smart Chat Title",
+        "icon": "$(key)"
+      },
+      {
+        "command": "smartChatTitle.configureLsConnection",
+        "title": "配置 Antigravity LS 连接",
+        "category": "Smart Chat Title",
+        "icon": "$(plug)"
+      },
+      {
+        "command": "smartChatTitle.openLogs",
+        "title": "打开插件日志",
+        "category": "Smart Chat Title",
+        "icon": "$(output)"
+      }
+    ],
+    "menus": {
+      "view/title": [
+        {
+          "command": "smartChatTitle.switchModel",
+          "when": "view == smartChatTitle.conversations",
+          "group": "navigation@1"
+        },
+        {
+          "command": "smartChatTitle.toggleAutoSummarize",
+          "when": "view == smartChatTitle.conversations",
+          "group": "navigation@2"
+        },
+        {
+          "command": "smartChatTitle.filter",
+          "when": "view == smartChatTitle.conversations",
+          "group": "navigation@3"
+        },
+        {
+          "command": "smartChatTitle.refresh",
+          "when": "view == smartChatTitle.conversations",
+          "group": "navigation@4"
+        },
+        {
+          "command": "smartChatTitle.toggleLockedOnly",
+          "when": "view == smartChatTitle.conversations",
+          "group": "1_filter@1"
+        },
+        {
+          "command": "smartChatTitle.clearFilter",
+          "when": "view == smartChatTitle.conversations && smartChatTitle.hasFilter",
+          "group": "1_filter@2"
+        },
+        {
+          "command": "smartChatTitle.addCustomModel",
+          "when": "view == smartChatTitle.conversations",
+          "group": "2_config@0"
+        },
+        {
+          "command": "smartChatTitle.configureApiKey",
+          "when": "view == smartChatTitle.conversations",
+          "group": "2_config@1"
+        },
+        {
+          "command": "smartChatTitle.configureLsConnection",
+          "when": "view == smartChatTitle.conversations",
+          "group": "2_config@2"
+        },
+        {
+          "command": "smartChatTitle.openLogs",
+          "when": "view == smartChatTitle.conversations",
+          "group": "3_debug@1"
+        }
+      ],
+      "view/item/context": [
+        {
+          "command": "smartChatTitle.rename",
+          "when": "view == smartChatTitle.conversations && viewItem =~ /^conversation/",
+          "group": "inline@1"
+        },
+        {
+          "command": "smartChatTitle.lock",
+          "when": "view == smartChatTitle.conversations && viewItem == conversation:unlocked",
+          "group": "inline@2"
+        },
+        {
+          "command": "smartChatTitle.unlock",
+          "when": "view == smartChatTitle.conversations && viewItem == conversation:locked",
+          "group": "inline@2"
+        },
+        {
+          "command": "smartChatTitle.resummarize",
+          "when": "view == smartChatTitle.conversations && viewItem =~ /^conversation/",
+          "group": "inline@3"
+        },
+        {
+          "command": "smartChatTitle.openConversation",
+          "when": "view == smartChatTitle.conversations && viewItem =~ /^conversation/",
+          "group": "1_open@1"
+        },
+        {
+          "command": "smartChatTitle.rename",
+          "when": "view == smartChatTitle.conversations && viewItem =~ /^conversation/",
+          "group": "2_edit@1"
+        },
+        {
+          "command": "smartChatTitle.lock",
+          "when": "view == smartChatTitle.conversations && viewItem == conversation:unlocked",
+          "group": "2_edit@2"
+        },
+        {
+          "command": "smartChatTitle.unlock",
+          "when": "view == smartChatTitle.conversations && viewItem == conversation:locked",
+          "group": "2_edit@2"
+        },
+        {
+          "command": "smartChatTitle.resummarize",
+          "when": "view == smartChatTitle.conversations && viewItem =~ /^conversation/",
+          "group": "2_edit@3"
+        },
+        {
+          "command": "smartChatTitle.restoreOriginal",
+          "when": "view == smartChatTitle.conversations && viewItem =~ /^conversation/",
+          "group": "2_edit@4"
+        },
+        {
+          "command": "smartChatTitle.copyTitle",
+          "when": "view == smartChatTitle.conversations && viewItem =~ /^conversation/",
+          "group": "3_copy@1"
+        },
+        {
+          "command": "smartChatTitle.copyId",
+          "when": "view == smartChatTitle.conversations && viewItem =~ /^conversation/",
+          "group": "3_copy@2"
+        }
+      ]
+    },
+    "configuration": {
+      "title": "Smart Chat Title",
+      "properties": {
+        "smartChatTitle.autoSummarize": {
+          "type": "boolean",
+          "default": true,
+          "description": "启用每轮对话结束后的自动总结与标题更新。"
+        },
+        "smartChatTitle.autoLockOnManualRename": {
+          "type": "boolean",
+          "default": true,
+          "description": "手动重命名对话标题后，自动将其锁定以防止被后续自动总结覆盖。"
+        },
+        "smartChatTitle.debounceMs": {
+          "type": "number",
+          "default": 3000,
+          "minimum": 500,
+          "maximum": 30000,
+          "description": "触发自动总结前的防抖静默时间（毫秒）。"
+        },
+        "smartChatTitle.maxTitleLength": {
+          "type": "number",
+          "default": 24,
+          "minimum": 8,
+          "maximum": 80,
+          "description": "生成的标题最大字符长度。"
+        },
+        "smartChatTitle.includeStatusPrefix": {
+          "type": "boolean",
+          "default": true,
+          "description": "启用固化阶段图标前缀（禁止模型随意生成 Emoji，由插件按固定映射渲染）。"
+        },
+        "smartChatTitle.activeProfileId": {
+          "type": "string",
+          "default": "antigravity-flash-lite",
+          "description": "当前使用的总结模型预设 ID（对应 modelProfiles 中的 id）。"
+        },
+        "smartChatTitle.agyCliPath": {
+          "type": "string",
+          "default": "",
+          "description": "可选：手动指定 Antigravity CLI (agy) 可执行文件路径。留空时自动从 PATH 及默认安装目录探测。"
+        },
+        "smartChatTitle.modelProfiles": {
+          "type": "array",
+          "description": "总结模型预设列表。支持直接选用 Antigravity 模型（免 Key）或 OpenAI 兼容接口（API Key 请通过命令「配置模型 API Key」写入 SecretStorage）。",
+          "default": [
+            {
+              "id": "antigravity-flash-lite",
+              "label": "Antigravity Flash Lite（免 Key）",
+              "provider": "antigravity-ls",
+              "model": "flash_lite"
+            },
+            {
+              "id": "antigravity-flash",
+              "label": "Antigravity Flash（免 Key）",
+              "provider": "antigravity-ls",
+              "model": "flash"
+            },
+            {
+              "id": "antigravity-cli-default",
+              "label": "Antigravity CLI 默认模型（免 Key）",
+              "provider": "antigravity-cli",
+              "model": ""
+            },
+            {
+              "id": "gemini-openai",
+              "label": "Gemini 2.5 Flash (OpenAI 兼容)",
+              "provider": "openai-compat",
+              "baseUrl": "https://generativelanguage.googleapis.com/v1beta/openai",
+              "model": "gemini-2.5-flash"
+            },
+            {
+              "id": "openai-mini",
+              "label": "OpenAI GPT-4o mini",
+              "provider": "openai-compat",
+              "baseUrl": "https://api.openai.com/v1",
+              "model": "gpt-4o-mini"
+            },
+            {
+              "id": "deepseek-chat",
+              "label": "DeepSeek Chat",
+              "provider": "openai-compat",
+              "baseUrl": "https://api.deepseek.com/v1",
+              "model": "deepseek-chat"
+            },
+            {
+              "id": "ollama-local",
+              "label": "Ollama 本地模型",
+              "provider": "openai-compat",
+              "baseUrl": "http://localhost:11434/v1",
+              "model": "qwen2.5:7b"
+            },
+            {
+              "id": "host-lm",
+              "label": "宿主内置模型 (vscode.lm)",
+              "provider": "host-lm",
+              "baseUrl": "",
+              "model": ""
+            }
+          ],
+          "items": {
+            "type": "object",
+            "required": [
+              "id",
+              "label",
+              "provider"
+            ],
+            "properties": {
+              "id": {
+                "type": "string",
+                "description": "预设唯一 ID"
+              },
+              "label": {
+                "type": "string",
+                "description": "界面展示名称"
+              },
+              "provider": {
+                "type": "string",
+                "enum": [
+                  "antigravity-ls",
+                  "antigravity-cli",
+                  "openai-compat",
+                  "host-lm"
+                ],
+                "description": "后端类型：antigravity-ls / antigravity-cli / openai-compat / host-lm"
+              },
+              "baseUrl": {
+                "type": "string",
+                "description": "OpenAI 兼容接口 Base URL（无需末尾 /chat/completions）"
+              },
+              "model": {
+                "type": "string",
+                "description": "模型 ID 或档位（如 flash_lite / flash / pro / 具体模型名）"
+              }
+            }
+          }
+        },
+        "smartChatTitle.summaryPrompt": {
+          "type": "string",
+          "default": "你是一个对话标题总结助手。请根据当前标题与最新几轮对话内容，输出一个简洁、可扫读的最新状态标题。格式要求：输出“[阶段] 主题 · 最新状态/阶段”（中文 8~18 字，英文 4~8 词）；只输出这一行文本，不要引号、不要“标题：”前缀、不要 Markdown 标记、不要换行、不要自行输出任何 Emoji。",
+          "description": "总结标题时使用的 System Prompt 模板。"
+        },
+        "smartChatTitle.contextWindowTurns": {
+          "type": "number",
+          "default": 3,
+          "minimum": 1,
+          "maximum": 12,
+          "description": "增量总结时截取的最近对话轮数。"
+        },
+        "smartChatTitle.temperature": {
+          "type": "number",
+          "default": 0.2,
+          "minimum": 0,
+          "maximum": 1,
+          "description": "总结模型采样温度。"
+        },
+        "smartChatTitle.maxTokens": {
+          "type": "number",
+          "default": 80,
+          "minimum": 16,
+          "maximum": 512,
+          "description": "总结请求最大输出 Token 数。"
+        },
+        "smartChatTitle.requestTimeoutMs": {
+          "type": "number",
+          "default": 20000,
+          "minimum": 3000,
+          "maximum": 120000,
+          "description": "总结 API 请求超时时间（毫秒）。"
+        },
+        "smartChatTitle.syncToNativeTitle": {
+          "type": "boolean",
+          "default": true,
+          "description": "当本地 Antigravity ConversationService 可用时，同步把更新后的标题写回原生侧边栏（annotations.title）。"
+        },
+        "smartChatTitle.pollIntervalMs": {
+          "type": "number",
+          "default": 5000,
+          "minimum": 2000,
+          "maximum": 60000,
+          "description": "轮询本地对话状态的间隔（毫秒）。"
+        },
+        "smartChatTitle.lsAddress": {
+          "type": "string",
+          "default": "",
+          "description": "可选：手动指定 Antigravity Language Server 地址（host:port）。留空时优先读取环境变量 ANTIGRAVITY_LS_ADDRESS。"
+        },
+        "smartChatTitle.brainDir": {
+          "type": "string",
+          "default": "",
+          "description": "可选：手动指定 Antigravity brain 目录路径。留空时默认使用 ~/.gemini/antigravity/brain。"
+        }
+      }
+    }
+  },
+  "scripts": {
+    "compile": "tsc -p ./",
+    "watch": "tsc -watch -p ./",
+    "test": "node --test out-test/test/*.test.js",
+    "compile:test": "tsc -p tsconfig.test.json",
+    "package": "npx @vscode/vsce package --no-dependencies"
+  },
+  "devDependencies": {
+    "@types/node": "^22.0.0",
+    "@types/vscode": "^1.85.0",
+    "typescript": "^5.7.0"
+  }
+}

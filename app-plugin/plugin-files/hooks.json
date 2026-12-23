@@ -1,0 +1,11 @@
+{
+  "smart-chat-title-stop": {
+    "Stop": [
+      {
+        "type": "command",
+        "command": "node server/on-stop.cjs",
+        "timeout": 45
+      }
+    ]
+  }
+}
