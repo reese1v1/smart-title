@@ -2,6 +2,7 @@ import { execFile } from 'node:child_process';
 import * as fs from 'node:fs';
 import * as path from 'node:path';
 import type { ModelProfile, SummaryRequest, SummaryResult } from '../types';
+import { TEMP_PROMPT_MARKER } from './antigravityLsProvider';
 import { buildSummaryMessages, sanitizeTitle, type SummarizerProvider } from './provider';
 
 export interface DiscoveredAgyModel {
@@ -50,6 +51,54 @@ function getAgyExecutable(configuredPath?: string): string {
   return resolveAgyBinary(configuredPath) ?? (process.platform === 'win32' ? 'agy.exe' : 'agy');
 }
 
+export type AgyExecErrorLike = Omit<NodeJS.ErrnoException, 'code'> & {
+  killed?: boolean;
+  signal?: NodeJS.Signals | null;
+  code?: string | number | null;
+};
+
+export function formatAgyExecError(
+  err: AgyExecErrorLike,
+  stdout?: string,
+  stderr?: string,
+): string {
+  const errStderr = stderr?.trim();
+  const errStdout = stdout?.trim();
+  const parts: string[] = [];
+
+  if (err.killed) {
+    parts.push('执行超时被终止');
+  }
+  if (err.signal) {
+    parts.push(`signal=${err.signal}`);
+  }
+  if (err.code !== undefined && err.code !== null && err.code !== '') {
+    parts.push(`code=${String(err.code)}`);
+  }
+
+  const output = errStderr || errStdout;
+  if (output) {
+    const snippet = output.length > 240 ? `${output.slice(0, 240)}…` : output;
+    parts.push(snippet);
+  } else if (err.message) {
+    // Strip verbose `Command failed: ... -p <prompt>` payload so real failure clues are not truncated away.
+    const compact = err.message.replace(/^Command failed:\s*[\s\S]*$/i, '命令非零退出（无 stderr/stdout 输出）');
+    parts.push(compact.slice(0, 240));
+  }
+
+  return `agy 执行失败: ${parts.join(' | ') || '未知错误'}`;
+}
+
+export function buildAgySummaryPrompt(request: SummaryRequest): string {
+  const promptMessages = buildSummaryMessages(request);
+  return [
+    TEMP_PROMPT_MARKER,
+    ...promptMessages.map((m) => m.content),
+    '',
+    '重要约束：不要调用任何工具，直接用纯文本输出最终标题。',
+  ].join('\n\n');
+}
+
 function runAgyCommand(
   executable: string,
   args: string[],
@@ -65,6 +114,10 @@ function runAgyCommand(
         windowsHide: true,
         maxBuffer: 1024 * 1024,
         signal,
+        env: {
+          ...process.env,
+          SMART_CHAT_TITLE_INTERNAL: '1',
+        },
       },
       (err, stdout, stderr) => {
         if (err) {
@@ -73,8 +126,7 @@ function runAgyCommand(
             reject(new Error(`未找到 Antigravity CLI (${executable})。请先安装 agy 或在设置 smartChatTitle.agyCliPath 中指定路径，或改用「Antigravity 会话服务」预设。`));
             return;
           }
-          const detail = stderr?.trim() || err.message;
-          reject(new Error(`agy 执行失败: ${detail.slice(0, 240)}`));
+          reject(new Error(formatAgyExecError(err as AgyExecErrorLike, stdout, stderr)));
           return;
         }
         resolve({ stdout: stdout ?? '', stderr: stderr ?? '' });
@@ -159,16 +211,15 @@ export class AntigravityCliProvider implements SummarizerProvider {
   async summarize(request: SummaryRequest): Promise<SummaryResult> {
     const executable = getAgyExecutable(this.getAgyCliPath());
     const model = this.profile.model?.trim();
-    const promptMessages = buildSummaryMessages(request);
-    const combinedPrompt = promptMessages.map((m) => m.content).join('\n\n');
+    const combinedPrompt = buildAgySummaryPrompt(request);
 
-    const args = ['-p', combinedPrompt];
+    const args = ['-p', combinedPrompt, '--disable-slash-commands'];
     if (model) {
       args.push('--model', model);
     }
 
     const startedAt = Date.now();
-    const { stdout } = await runAgyCommand(executable, args, Math.max(45000, request.timeoutMs), request.signal);
+    const { stdout } = await runAgyCommand(executable, args, Math.max(60000, request.timeoutMs), request.signal);
     const rawTitle = stdout.replace(ANSI_PATTERN, '').trim();
     const cleaned = sanitizeTitle(
       rawTitle,

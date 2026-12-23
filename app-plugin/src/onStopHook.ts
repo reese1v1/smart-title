@@ -6,6 +6,7 @@ import {
   deriveTitleFromText,
   isTempTranscript,
   parseTranscriptTurns,
+  stripAntigravityTags,
 } from '../../src/adapters/conversationAdapter';
 import { MetadataStore, resolveDisplayTitle } from '../../src/store/metadataStore';
 import { AntigravityCliProvider } from '../../src/summarizer/antigravityCliProvider';
@@ -137,11 +138,22 @@ function createProvider(
 }
 
 async function main(): Promise<void> {
+  // Defense-in-depth recursion guard for subprocesses launched by AntigravityCliProvider.
+  if (process.env.SMART_CHAT_TITLE_INTERNAL === '1') {
+    return;
+  }
+
   const dataDir = resolveDataDir();
   const settingsStore = new AppSettingsStore(dataDir);
   const log = (level: 'INFO' | 'WARN' | 'ERROR', msg: string) => appendLog(dataDir, settingsStore, level, msg);
 
   const hookInput = await readStdinJson();
+  const lastUserInput =
+    typeof hookInput.lastUserInput === 'string' ? stripAntigravityTags(hookInput.lastUserInput) : '';
+  if (lastUserInput.startsWith(TEMP_PROMPT_MARKER)) {
+    return;
+  }
+
   const rawConvId =
     (typeof hookInput.conversationId === 'string' && hookInput.conversationId) ||
     (typeof hookInput.conversation_id === 'string' && hookInput.conversation_id) ||
