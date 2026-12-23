@@ -7,3 +7,4 @@ app-plugin/dist/
 *.log
 .DS_Store
 Thumbs.db
+HANDOFF.md
