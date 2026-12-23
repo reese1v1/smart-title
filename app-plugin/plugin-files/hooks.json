@@ -4,7 +4,7 @@
       {
         "type": "command",
         "command": "node server/on-stop.cjs",
-        "timeout": 45
+        "timeout": 90
       }
     ]
   }

@@ -5,6 +5,7 @@ import * as path from 'node:path';
 import test from 'node:test';
 import {
   computeContentHash,
+  isTempTranscript,
   parseTranscriptTurns,
   stripAntigravityTags,
   type ConversationAdapter,
@@ -15,9 +16,14 @@ import {
   type MetadataStoreLike,
   type TitleControllerConfig,
 } from '../src/core/titleController';
-import { parseAgyModelsOutput } from '../src/summarizer/antigravityCliProvider';
+import {
+  buildAgySummaryPrompt,
+  formatAgyExecError,
+  parseAgyModelsOutput,
+} from '../src/summarizer/antigravityCliProvider';
 import {
   AntigravityLsProvider,
+  TEMP_PROMPT_MARKER,
   TEMP_TITLE_TAG,
   extractLatestAssistantReply,
 } from '../src/summarizer/antigravityLsProvider';
@@ -494,6 +500,82 @@ test('formatModelBadge formats Antigravity providers clearly', () => {
     formatModelBadge({ id: 'b', label: 'B', provider: 'antigravity-ls', model: 'flash_lite' }),
     'antigravity:flash_lite',
   );
+});
+
+test('buildAgySummaryPrompt injects TEMP_PROMPT_MARKER and forbids tool calls', () => {
+  const prompt = buildAgySummaryPrompt({
+    conversationId: 'conv-1',
+    currentTitle: '旧标题',
+    originalTitle: '原始标题',
+    recentTurns: [{ role: 'user', text: '优化缓存层' }],
+    isFirstTurn: false,
+    maxTitleLength: 24,
+    includeStatusPrefix: true,
+    systemPrompt: '系统提示',
+    temperature: 0.2,
+    maxTokens: 80,
+    timeoutMs: 5000,
+  });
+  assert.ok(prompt.startsWith(TEMP_PROMPT_MARKER));
+  assert.match(prompt, /不要调用任何工具/);
+});
+
+test('isTempTranscript only flags conversations whose first USER_INPUT starts with marker', () => {
+  const tempJsonl = [
+    JSON.stringify({
+      type: 'USER_INPUT',
+      source: 'USER_EXPLICIT',
+      content: `<USER_REQUEST>\n${TEMP_PROMPT_MARKER}\n\n请总结标题\n</USER_REQUEST>`,
+    }),
+  ].join('\n');
+  const normalMentioningMarker = [
+    JSON.stringify({
+      type: 'USER_INPUT',
+      source: 'USER_EXPLICIT',
+      content: '<USER_REQUEST>帮我排查插件报错</USER_REQUEST>',
+    }),
+    JSON.stringify({
+      type: 'USER_INPUT',
+      source: 'USER_EXPLICIT',
+      content: `<USER_REQUEST>${TEMP_PROMPT_MARKER} 是什么</USER_REQUEST>`,
+    }),
+  ].join('\n');
+  assert.equal(isTempTranscript(tempJsonl, TEMP_PROMPT_MARKER), true);
+  assert.equal(isTempTranscript(normalMentioningMarker, TEMP_PROMPT_MARKER), false);
+});
+
+test('formatAgyExecError surfaces exit code, timeout signal, stderr/stdout, and strips raw -p prompt', () => {
+  const msgWithCmdOnly = formatAgyExecError(
+    {
+      name: 'Error',
+      message: 'Command failed: C:\\agy.exe -p 你是一个对话标题总结助手 very long prompt...',
+      code: 1,
+      killed: true,
+      signal: 'SIGTERM',
+    },
+    '',
+    '',
+  );
+  assert.match(msgWithCmdOnly, /执行超时被终止/);
+  assert.match(msgWithCmdOnly, /signal=SIGTERM/);
+  assert.match(msgWithCmdOnly, /code=1/);
+  assert.doesNotMatch(msgWithCmdOnly, /对话标题总结助手/);
+
+  const msgWithStderr = formatAgyExecError(
+    { name: 'Error', message: 'Command failed: ...', code: 2 },
+    'stdout text',
+    'rate limit exceeded',
+  );
+  assert.match(msgWithStderr, /code=2/);
+  assert.match(msgWithStderr, /rate limit exceeded/);
+  assert.doesNotMatch(msgWithStderr, /stdout text/);
+
+  const msgWithStdout = formatAgyExecError(
+    { name: 'Error', message: 'Command failed: ...', code: 1 },
+    'upstream unavailable',
+    '',
+  );
+  assert.match(msgWithStdout, /upstream unavailable/);
 });
 
 test('extractLatestAssistantReply picks final non-empty MODEL PLANNER_RESPONSE', () => {
