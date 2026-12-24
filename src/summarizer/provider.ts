@@ -229,11 +229,8 @@ export function sanitizeTitle(
 
   const stage = detectedStage ?? inferStageFromText(title);
   const icon = getStageIcon(stage, customIcons);
-  const prefix = `${icon} `;
-  const prefixLen = Array.from(prefix).length;
-  const bodyLimit = Math.max(2, limit - prefixLen);
-  const body = truncateCodePoints(title, bodyLimit);
-  return `${prefix}${body}`;
+  const body = truncateCodePoints(title, limit);
+  return `${icon} ${body}`;
 }
 
 export function isLocalBaseUrl(baseUrl?: string): boolean {

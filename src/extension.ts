@@ -15,7 +15,7 @@ function readControllerConfig(): TitleControllerConfig {
     autoSummarize: cfg.get<boolean>('autoSummarize', true),
     autoLockOnManualRename: cfg.get<boolean>('autoLockOnManualRename', true),
     debounceMs: cfg.get<number>('debounceMs', 3000),
-    maxTitleLength: cfg.get<number>('maxTitleLength', 24),
+    maxTitleLength: cfg.get<number>('maxTitleLength', 64),
     includeStatusPrefix: cfg.get<boolean>('includeStatusPrefix', true),
     summaryPrompt: cfg.get<string>('summaryPrompt', DEFAULT_SYSTEM_PROMPT),
     contextWindowTurns: cfg.get<number>('contextWindowTurns', 3),

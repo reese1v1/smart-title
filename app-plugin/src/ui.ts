@@ -451,7 +451,7 @@ function renderSettingsTab(): string {
           <input class="input" type="number" id="set-debounce" data-setting-key="debounceMs" data-setting-type="number" value="${s.debounceMs}" />
         </div>
         <div class="setting-row">
-          <label for="set-max-len">最大标题长度</label>
+          <label for="set-max-len">最大标题长度（不含图标）</label>
           <input class="input" type="number" id="set-max-len" data-setting-key="maxTitleLength" data-setting-type="number" value="${s.maxTitleLength}" />
         </div>
         <div class="setting-row">
