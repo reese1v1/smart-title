@@ -1,7 +1,7 @@
 {
   "name": "smart-chat-title",
   "displayName": "Smart Title",
-  "version": "0.2.7",
+  "version": "0.2.8",
   "description": "Smart Title: real-time AI summarization with customizable stage icons, custom renaming, title locking, batch updates, and Antigravity/API model switching.",
   "author": "reese1v1",
   "logo": "assets/logo.svg",

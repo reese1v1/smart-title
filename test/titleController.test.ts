@@ -99,7 +99,7 @@ function makeConfig(overrides: Partial<TitleControllerConfig> = {}): TitleContro
     autoSummarize: true,
     autoLockOnManualRename: true,
     debounceMs: 10,
-    maxTitleLength: 24,
+    maxTitleLength: 64,
     includeStatusPrefix: true,
     summaryPrompt: '测试 prompt',
     contextWindowTurns: 3,
@@ -168,10 +168,12 @@ test('sanitizeTitle enforces fixed stage icons, strips arbitrary emojis, and tru
     sanitizeTitle('🚀 [design] Schema 设计 · 确认权限隔离', 24, false),
     'Schema 设计 · 确认权限隔离',
   );
-  // Code-point safe truncation keeps surrogate-pair emoji intact
+  // Code-point safe truncation excludes the plugin icon prefix from the length budget
   const truncated = sanitizeTitle('[验证] 超长标题测试一二三四五六七八九十', 10, true);
-  assert.equal(Array.from(truncated).length, 10);
-  assert.ok(truncated.startsWith('🧪 '));
+  assert.equal(truncated, '🧪 超长标题测试一二三四');
+  // Multi-code-point icon (⚙️ = U+2699 + U+FE0F) does not eat into body length budget
+  const withGear = sanitizeTitle('[配置] holli-maas-integration · mq-probe路径已修正', 64, true);
+  assert.equal(withGear, '⚙️ holli-maas-integration · mq-probe路径已修正');
   // Custom icon overrides default icon while still stripping unauthorized emojis
   assert.equal(
     sanitizeTitle('🚀 [design] 网关改造 · 评审', 24, true, undefined, { design: '🧭' }),
@@ -290,7 +292,7 @@ test('buildSummaryMessages switches between first turn and incremental modes', (
     originalTitle: 'orig',
     recentTurns: [{ role: 'user', text: '新建项目' }],
     isFirstTurn: true,
-    maxTitleLength: 24,
+    maxTitleLength: 64,
     includeStatusPrefix: true,
     systemPrompt: 'sys',
     temperature: 0.2,
@@ -305,7 +307,7 @@ test('buildSummaryMessages switches between first turn and incremental modes', (
     originalTitle: '实现缓存层',
     recentTurns: [{ role: 'assistant', text: '测试全部通过' }],
     isFirstTurn: false,
-    maxTitleLength: 24,
+    maxTitleLength: 64,
     includeStatusPrefix: false,
     systemPrompt: 'sys',
     temperature: 0.2,
@@ -509,7 +511,7 @@ test('buildAgySummaryPrompt injects TEMP_PROMPT_MARKER and forbids tool calls', 
     originalTitle: '原始标题',
     recentTurns: [{ role: 'user', text: '优化缓存层' }],
     isFirstTurn: false,
-    maxTitleLength: 24,
+    maxTitleLength: 64,
     includeStatusPrefix: true,
     systemPrompt: '系统提示',
     temperature: 0.2,
@@ -633,7 +635,7 @@ test('AntigravityLsProvider creates temp conversation, reads reply, and always d
       originalTitle: '原始标题',
       recentTurns: [{ role: 'user', text: '测试总结' }],
       isFirstTurn: false,
-      maxTitleLength: 24,
+      maxTitleLength: 64,
       includeStatusPrefix: true,
       systemPrompt: 'sys',
       temperature: 0.2,

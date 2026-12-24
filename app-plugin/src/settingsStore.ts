@@ -90,7 +90,7 @@ export const DEFAULT_SETTINGS: AppPluginSettings = {
   autoSummarize: true,
   autoLockOnManualRename: true,
   debounceMs: 3000,
-  maxTitleLength: 24,
+  maxTitleLength: 64,
   includeStatusPrefix: true,
   customStageIcons: {},
   activeProfileId: 'antigravity-flash-lite',

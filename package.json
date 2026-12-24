@@ -292,10 +292,10 @@
         },
         "smartChatTitle.maxTitleLength": {
           "type": "number",
-          "default": 24,
+          "default": 64,
           "minimum": 8,
           "maximum": 80,
-          "description": "生成的标题最大字符长度。"
+          "description": "生成的标题正文最大字符长度（不含阶段图标前缀）。"
         },
         "smartChatTitle.includeStatusPrefix": {
           "type": "boolean",
